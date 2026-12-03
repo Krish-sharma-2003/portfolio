@@ -180,7 +180,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onWatch, index }) =>
         ease: 'power2.out',
         scrollTrigger: { trigger: root, start: 'top 88%', once: true },
       });
-      if (img && canHover() && window.innerWidth >= 768) {
+      if (img && project.imageFit !== 'contain' && canHover() && window.innerWidth >= 768) {
         gsap.fromTo(
           img,
           { yPercent: -6 },
@@ -197,7 +197,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onWatch, index }) =>
         );
       }
     },
-    { scope: cardRef, dependencies: [index] }
+    { scope: cardRef, dependencies: [index, project.imageFit] }
   );
 
   return (
@@ -211,16 +211,22 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onWatch, index }) =>
           }}
         />
 
-        <div className="relative overflow-hidden rounded-t-[var(--radius-card)]">
+        <div
+          className={`relative overflow-hidden rounded-t-[var(--radius-card)] ${
+            project.imageFit === 'contain' ? 'bg-[#050806]' : ''
+          }`}
+        >
           {project.image && !imageFailed ? (
             <img
               src={project.image}
               alt={project.title}
               loading="lazy"
-              width={640}
-              height={360}
+              width={project.imageFit === 'contain' ? 1280 : 640}
+              height={project.imageFit === 'contain' ? 600 : 360}
               onError={() => setImageFailed(true)}
-              className="project-parallax h-52 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              className={`project-parallax h-48 w-full transition-transform duration-500 group-hover:scale-[1.03] sm:h-52 ${
+                project.imageFit === 'contain' ? 'object-contain p-2 sm:p-3' : 'object-cover'
+              }`}
             />
           ) : (
             <div className="flex h-52 w-full items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-950 text-5xl font-display font-bold text-accent">

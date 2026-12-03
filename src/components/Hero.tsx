@@ -1,10 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import TransitionLink from './TransitionLink';
 import { ArrowUpRight, Download } from 'lucide-react';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../lib/gsap';
 import { prefersReducedMotion } from '../lib/gsap';
 import TypewriterText from './TypewriterText';
+
+// Three.js is heavy — load it after the first paint so the hero is interactive immediately.
+const HeroParticles = lazy(() => import('./HeroParticles'));
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -50,6 +53,7 @@ const Hero: React.FC = () => {
       if (!root) return;
 
       const eyebrowLine = root.querySelector<HTMLElement>('.hero-eyebrow-line');
+      const eyebrowPill = root.querySelector<HTMLElement>('.hero-eyebrow-pill');
       const eyebrow = root.querySelector<HTMLElement>('.hero-eyebrow');
       const hiInner = root.querySelector<HTMLElement>('.hero-hi-inner');
       const tagline = root.querySelector<HTMLElement>('.hero-tagline');
@@ -59,37 +63,54 @@ const Hero: React.FC = () => {
       const socialEls = root.querySelectorAll<HTMLElement>('.hero-social');
       const photo = root.querySelector<HTMLElement>('.hero-photo');
 
+      const all = [
+        eyebrowLine,
+        eyebrowPill,
+        eyebrow,
+        hiInner,
+        tagline,
+        divider,
+        bio,
+        cta,
+        ...Array.from(socialEls),
+        photo,
+      ].filter(Boolean);
+
       if (reduced) {
-        gsap.set([eyebrowLine, eyebrow, hiInner, tagline, divider, bio, cta, ...Array.from(socialEls), photo].filter(Boolean), {
-          autoAlpha: 1,
-          y: 0,
-          x: 0,
-          scaleX: 1,
-        });
+        gsap.set(all, { autoAlpha: 1, y: 0, x: 0, scaleX: 1, filter: 'blur(0px)' });
         return;
       }
 
+      // Start every element slightly "off" — the timeline below eases them into place.
       gsap.set(eyebrowLine, { scaleX: 0, transformOrigin: 'left center' });
-      if (hiInner) gsap.set(hiInner, { yPercent: 110 });
-      gsap.set(tagline, { autoAlpha: 0, y: 16 });
+      gsap.set(eyebrowPill, { autoAlpha: 0, y: 12, filter: 'blur(8px)' });
+      if (hiInner) gsap.set(hiInner, { yPercent: 115, autoAlpha: 0.5 });
+      gsap.set(tagline, { autoAlpha: 0, y: 24, filter: 'blur(10px)' });
       gsap.set(divider, { scaleX: 0, transformOrigin: 'left center' });
-      gsap.set(bio, { autoAlpha: 0, y: 16 });
-      gsap.set(cta, { autoAlpha: 0, y: 16 });
+      gsap.set(bio, { autoAlpha: 0, y: 18, filter: 'blur(6px)' });
+      gsap.set(cta, { autoAlpha: 0, y: 20 });
       gsap.set(socialEls, { autoAlpha: 0, x: 16 });
       gsap.set(photo, { autoAlpha: 0 });
 
       const play = () => {
         if (playedRef.current) return;
         playedRef.current = true;
-        const tl = gsap.timeline();
-        if (eyebrowLine) tl.to(eyebrowLine, { scaleX: 1, duration: 0.5, ease: 'power2.out' }, 0);
-        if (hiInner) tl.to(hiInner, { yPercent: 0, duration: 0.7, ease: 'power3.out' }, 0.1);
-        tl.to(tagline, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0.3);
-        if (divider) tl.to(divider, { scaleX: 1, duration: 0.4, ease: 'power2.out' }, 0.35);
-        tl.to(bio, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0.4);
-        tl.to(cta, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0.5);
-        tl.to(socialEls, { autoAlpha: 1, x: 0, duration: 0.5, ease: 'power2.out', stagger: 0.06 }, 0.6);
-        if (photo) tl.to(photo, { autoAlpha: 1, duration: 0.9, ease: 'power2.out' }, 0.2);
+        const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+        if (eyebrowLine) tl.to(eyebrowLine, { scaleX: 1, duration: 0.6, ease: 'expo.out' }, 0);
+        if (eyebrowPill) {
+          tl.to(
+            eyebrowPill,
+            { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out', clearProps: 'transform,filter' },
+            0.06
+          );
+        }
+        if (hiInner) tl.to(hiInner, { yPercent: 0, autoAlpha: 1, duration: 1.05, ease: 'expo.out' }, 0.16);
+        tl.to(tagline, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.95, ease: 'power4.out' }, 0.42);
+        if (divider) tl.to(divider, { scaleX: 1, duration: 0.7, ease: 'expo.out' }, 0.56);
+        tl.to(bio, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.85, ease: 'power3.out' }, 0.62);
+        tl.to(cta, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.74);
+        tl.to(socialEls, { autoAlpha: 1, x: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07 }, 0.86);
+        if (photo) tl.to(photo, { autoAlpha: 1, duration: 1.1, ease: 'power2.out' }, 0.24);
       };
 
       const onReveal = () => play();
@@ -123,6 +144,9 @@ const Hero: React.FC = () => {
       ref={sectionRef}
       className="-mt-16 relative min-h-[100svh] overflow-hidden bg-[var(--bg-hero)] text-white"
     >
+      <Suspense fallback={null}>
+        <HeroParticles />
+      </Suspense>
       <div className="absolute top-0 left-0 right-0 h-px bg-white/10 z-30" />
 
       <div
@@ -153,15 +177,20 @@ const Hero: React.FC = () => {
 
       <div className="lg:hidden" style={{ paddingTop: 'var(--nav-h)' }}>
         <div className="relative w-full aspect-[4/5] sm:aspect-[4/3] overflow-hidden" style={mobileMask}>
-          <img
-            src={`${BASE}hero-portrait.png`}
-            alt="Krish Sharma sitting in a black leather chair holding a coffee cup, cinematic emerald lighting"
-            width={1671}
-            height={941}
-            decoding="async"
-            fetchpriority="high"
-            className="h-full w-full object-cover object-[74%_20%]"
-          />
+          {/* Crops match each container aspect ratio exactly, so the subject stays perfectly framed. */}
+          <picture className="block h-full w-full">
+            <source media="(max-width: 639px)" srcSet={`${BASE}hero-portrait-mobile.png`} />
+            <source media="(min-width: 640px)" srcSet={`${BASE}hero-portrait-tablet.png`} />
+            <img
+              src={`${BASE}hero-portrait-mobile.png`}
+              alt="Krish Sharma sitting in a black leather chair holding a coffee cup, cinematic emerald lighting"
+              width={640}
+              height={800}
+              decoding="async"
+              fetchpriority="high"
+              className="h-full w-full object-cover object-center"
+            />
+          </picture>
         </div>
       </div>
 
@@ -171,10 +200,19 @@ const Hero: React.FC = () => {
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-10 -mt-10 text-shadow-soft lg:mt-0 lg:absolute lg:inset-0 lg:flex lg:items-center lg:top-[var(--nav-h)] lg:px-6">
         <div className="max-w-xl">
-          <div className="hero-eyebrow mb-5 flex items-center gap-3">
-            <span className="hero-eyebrow-line block h-px w-10 bg-accent" />
-            <span className="font-mono text-xs uppercase tracking-[0.25em] text-accent md:text-sm">
-              SOFTWARE DEVELOPER &amp; PROBLEM SOLVER
+          <div className="hero-eyebrow mb-6 flex items-center gap-3">
+            <span className="hero-eyebrow-line hidden h-px w-10 bg-accent sm:block" />
+            <span className="hero-eyebrow-pill inline-flex items-center gap-2.5 rounded-full border border-accent/25 bg-accent/[0.055] px-3.5 py-1.5 shadow-[0_0_18px_rgba(200,255,46,0.05)] backdrop-blur-md">
+              <span className="relative flex h-1.5 w-1.5 shrink-0 items-center justify-center">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_rgba(200,255,46,0.9)]" />
+              </span>
+              <span className="font-eyebrow text-[0.58rem] font-semibold uppercase tracking-[0.14em] text-accent sm:text-[0.7rem] sm:tracking-[0.25em] md:text-xs md:tracking-[0.32em]">
+                <span className="sm:hidden">Developer / Problem Solver</span>
+                <span className="hidden sm:inline">
+                  Software Developer <span className="px-1 text-white/25">/</span> Problem Solver
+                </span>
+              </span>
             </span>
           </div>
 

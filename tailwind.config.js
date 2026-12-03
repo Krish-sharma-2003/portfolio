@@ -12,6 +12,7 @@ export default {
         display: ['ui-sans-serif', 'system-ui', 'sans-serif'],
         serif: ['"Instrument Serif"', 'serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
+        eyebrow: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         glowPulse: {

@@ -9,6 +9,7 @@ export interface Project {
   title: string;
   description: string;
   image?: string;
+  imageFit?: 'cover' | 'contain';
   technologies: string[];
   status: 'Live on GitHub' | 'Coming Soon' | 'Complete' | 'Live';
   date: string;
@@ -64,7 +65,8 @@ export const projectsData: Project[] = [
     title: 'Portfolio Website',
     description:
       'Personal portfolio showcasing projects, skills, and experience. Built with modern React, TypeScript, and design principles featuring smooth animations and glassmorphism effects.',
-    image: `${import.meta.env.BASE_URL}Pasted image.png`,
+    image: `${import.meta.env.BASE_URL}Portfolio_Project_image.png`,
+    imageFit: 'contain',
     technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
     status: 'Live',
     date: '',
