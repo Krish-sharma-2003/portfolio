@@ -429,6 +429,8 @@ import {
   ExternalLink,
 } from 'lucide-react';
 
+const RESUME_PATH = `${import.meta.env.BASE_URL}Krish_Sharma_Resume.pdf`;
+
 const Resume: React.FC = () => {
   const resumeData = {
     personalInfo: {
@@ -624,7 +626,7 @@ const Resume: React.FC = () => {
         {/* Download Button */}
         <div className="text-center mt-16">
           <a
-            href="/Krish_Sharma_Resume.pdf"
+            href={RESUME_PATH}
             download
             className="inline-flex items-center gap-3 px-10 py-4 bg-accent hover:bg-accent/90 text-Black rounded-2xl font-medium text-lg transition-all duration-300 shadow-xl shadow-accent/20"
           >
