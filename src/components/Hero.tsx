@@ -126,10 +126,8 @@ const Hero: React.FC = () => {
   );
 
   const desktopMask: React.CSSProperties = {
-    maskImage:
-      'linear-gradient(to right, transparent 0%, black 28%), linear-gradient(to top, transparent 0%, black 12%)',
-    WebkitMaskImage:
-      'linear-gradient(to right, transparent 0%, black 28%), linear-gradient(to top, transparent 0%, black 12%)',
+    maskImage: 'linear-gradient(to right, transparent 0%, black 28%)',
+    WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 28%)',
     maskComposite: 'intersect',
     WebkitMaskComposite: 'source-in',
   };
@@ -142,7 +140,7 @@ const Hero: React.FC = () => {
   return (
     <section
       ref={sectionRef}
-      className="-mt-16 relative min-h-[100svh] overflow-hidden bg-[var(--bg-hero)] text-white"
+      className="-mt-16 relative min-h-[calc(100svh+4rem)] overflow-hidden bg-[var(--bg-hero)] text-white"
     >
       <Suspense fallback={null}>
         <HeroParticles />
@@ -153,7 +151,7 @@ const Hero: React.FC = () => {
         className="hidden lg:block absolute right-0"
         style={{
           top: 'var(--nav-h)',
-          width: 'min(100%, calc((100svh - var(--nav-h)) * 16 / 9))',
+          width: 'min(100%, calc((100svh + 4rem - var(--nav-h)) * 16 / 9))',
           aspectRatio: '16 / 9',
           ...desktopMask,
         }}
